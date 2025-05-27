@@ -28,9 +28,13 @@ def cProcess_fo0GetModuleForCdbId(oProcess, sbCdbId):
   # No; try to get the module for the start address:
   o0Module = oProcess.fo0GetModuleForStartAddress(uStartAddress);
   assert o0Module is not None, \
-      "cdb reports module '%s' to be at address 0x%x but there is no module there!?" % (
+      "cdb reports module '%s' to be at address 0x%x but there is no module there!?\nKnown modules:\n%s" % (
         sbCdbId,
-        uStartAddress
+        uStartAddress,
+        "\n".join(
+          "* %s" % str(oModule) for oModule in
+          oProcess.doModule_by_uStartAddress.values()
+        ),
       );
   oModule = o0Module;
   if gbDebugOutput:
