@@ -49,12 +49,13 @@ def fbUpdateReportForHeapManagerPointer(
   sBlockOffsetAndSizeDescription = sBlockOffsetDescription + " " + sBlockSizeDescription;
   oBugReport.s0BugDescription = "An Access Violation exception happened at 0x%X while attempting to %s %smemory at 0x%X; %s." % \
       (uAccessViolationAddress, sViolationVerb, oHeapManagerData.bFreed and "freed " or "", uAccessViolationAddress, sBlockOffsetAndSizeDescription);
-  sPotentialRisk = {
+  s0PotentialRisk = {
     "R": "might allow information disclosure and (less likely) arbitrary code execution",
     "W": "indicates arbitrary code execution may be possible",
     "E": "indicates arbitrary code execution is very likely possible",
+    "?": None,
   }[sViolationTypeId];
-  oBugReport.s0SecurityImpact = "Potentially exploitable security issue that %s." % sPotentialRisk;
+  oBugReport.s0SecurityImpact = "Potentially exploitable security issue that %s." % s0PotentialRisk;
   if oHeapManagerData.bFreed:
     # --- (OOB)UAF -----------------------------------------------------------
     # We do not expect to see corruption of the page heap struct, as this should have been detected when the memory was
