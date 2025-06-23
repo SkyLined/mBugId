@@ -35,8 +35,5 @@ def cCdbWrapper_fInterruptApplicationExecution(oCdbWrapper):
     oCdbWrapper.fbFireCallbacks("Log message", "Interrupt thread created in utility process", {
       "Thread id": oCdbWrapper.u0UtilityInterruptThreadId,
     });
-    print("#" * 80);
-    print("### INTERRUPT THREAD ID: 0x%X (access violation queued)" % oCdbWrapper.u0UtilityInterruptThreadId);
-    print("#" * 80);
   finally:
     oLock.fRelease();
