@@ -141,7 +141,7 @@ def cBugReport_foAnalyzeException_STATUS_ACCESS_VIOLATION(oBugReport, oProcess, 
         sb0AVAddress = sb0AVAddress1 or sb0AVAddress2 or sb0AVAddress3;
         if sb0AVAddress:
           uAccessViolationAddress = fu0ValueFromCdbHexOutput(sb0AVAddress);
-          assert uAccessViolationAddress, \
+          assert uAccessViolationAddress is not None, \
               "Cannot convert address %s to a value (taken from %s)" % (repr(sb0AVAddress)[1:], repr(asbLastInstructionAndAddress[0])[1:]);
         if sb0AVAddress3 is not None: 
           # This is only expected to happens when an instruction changes *IP to
