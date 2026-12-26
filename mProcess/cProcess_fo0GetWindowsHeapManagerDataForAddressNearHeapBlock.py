@@ -11,7 +11,7 @@ gbDebugOutput = False;
 gsbMustUseExtHeapMessage = b"|".join([
   b"the `!heap -p' commands in exts.dll have been replaced",
   b"with equivalent commands in ext.dll.",
-  b"if you are in a kd session, use `!ext.heap -p`"
+  b"if you are in a kd session, use `!ext.heap -p`",
 ]);
 
 grbIgnoredHeapOutputLines = re.compile(
@@ -135,7 +135,10 @@ def cProcess_fo0GetWindowsHeapManagerDataForAddressNearHeapBlock(oProcess, uAddr
       )
       if not grbIgnoredHeapOutputLines.match(sbLine.strip())
     ];
-    gbUseExtHeap = b"|".join(asbCdbHeapOutput).lower() == gsbMustUseExtHeapMessage;
+    gbUseExtHeap = b"|".join(asbCdbHeapOutput).lower() in (
+      gsbMustUseExtHeapMessage,
+      b"no export heap found",
+    );
   if gbUseExtHeap:
     asbCdbHeapOutput = [
       sbLine
@@ -149,7 +152,7 @@ def cProcess_fo0GetWindowsHeapManagerDataForAddressNearHeapBlock(oProcess, uAddr
     # I noticed this error myself when I had multiple copies of the SDK
     # installed. Uninstalling them and reinstalling the latest version fixed
     # the issue.
-    assert asbCdbHeapOutput[-1:] != ["Error: Failed to load extension ext"], (
+    assert asbCdbHeapOutput[-1:] != [b"Error: Failed to load extension ext"], (
         "It appears your Windows Debugging Tools are not installed correctly. " +
         "If you have multiple different versions of the Windows SDK installed, " +
         "please removed them and install the latest version, then try again. " +
