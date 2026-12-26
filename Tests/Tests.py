@@ -49,7 +49,7 @@ try:
   
   import os, platform, sys, time;
   #Import the test subject
-  from mBugId import cBugId;
+  from mBugId import cBugId, cBugReport;
   
   from fShowHelp import fShowHelp;
   from fRunASingleTest import fRunASingleTest;
