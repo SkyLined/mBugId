@@ -115,9 +115,10 @@ def cBugReport_foAnalyzeException_STATUS_ACCESS_VIOLATION(oBugReport, oProcess, 
       # "00000000`7fffffff ??              ???"
       #  ^^^^^^^^^^^^^^^^^-- address
       sbAddress = obInstructionPointerDoesNotPointToAllocatedMemoryMatch.group(1);
-      uAccessViolationAddress = fu0ValueFromCdbHexOutput(sbAddress);
-      assert uAccessViolationAddress, \
+      u0AccessViolationAddress = fu0ValueFromCdbHexOutput(sbAddress);
+      assert u0AccessViolationAddress is not None, \
           "Cannot convert address %s to a value (taken from %s)" % (repr(sbAddress)[1:], repr(asbLastInstructionAndAddress[0])[1:]);
+      uAccessViolationAddress = u0AccessViolationAddress;
       sViolationTypeId = "E";
       s0ViolationTypeNotes = "the instruction pointer points to unallocated memory";
     else:
