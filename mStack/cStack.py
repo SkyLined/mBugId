@@ -9,7 +9,7 @@ gbDebugOutput = False;
 grbIgnoredWarningsAndErrors = re.compile(
   rb"^(?:"
     # These warnings and errors are ignored:
-    rb"Unable to read dynamic function table list head"
+    rb"Unable to read dynamic function table (?:list head|entries)"
   rb")$"
 );
 grb_dps_StackOutputLine = re.compile(
@@ -185,7 +185,7 @@ class cStack(object):
     # |Could not allocate memory for stack trace
     uStackStartIndex = 0;
     # Ignored warning/error
-    while asbStackOutput[uStackStartIndex]  == b"Unable to read dynamic function table list head":
+    while grbIgnoredWarningsAndErrors.match(asbStackOutput[uStackStartIndex]):
       uStackStartIndex += 1;
     # Make sure we have a header for a stack output or a known error:
     assert (
