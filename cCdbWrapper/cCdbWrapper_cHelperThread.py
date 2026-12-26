@@ -61,6 +61,9 @@ class cCdbWrapper_cHelperThread(object):
         # terminated. This exception is only used to terminate that thread and should be caught and handled here, to
         # prevent it from being reported as an (unexpected) internal exception.
         pass;
+      except KeyboardInterrupt:
+        oSelf.__oCdbWrapper.bCdbUserInterrupt = True;
+        oSelf.__oCdbWrapper.fTerminate();
       except Exception as oException:
         cException, oException, oTraceBack = sys.exc_info();
         if not oSelf.__oCdbWrapper.fbFireCallbacks("Internal exception", oSelf.__oThread, oException, oTraceBack):

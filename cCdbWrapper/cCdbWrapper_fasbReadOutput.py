@@ -69,6 +69,7 @@ grbFirstChanceCPPException = re.compile(
   rb"\s*\Z"
 );
 gnNextActivityReportTime = time.time();
+gsbUserInterruptMarker = b'-- User interrupt';
 
 def cCdbWrapper_fasbReadOutput(oCdbWrapper,
   bOutputIsInformative = False,
@@ -122,6 +123,10 @@ def cCdbWrapper_fasbReadOutput(oCdbWrapper,
         if gbDebugIO: print("\r  <stdout>%s↓" % str(sbFilteredCurrentLine, "cp437", "strict"));
         assert u0Byte is None or not bEndOfCommandOutputMarkerFound, \
             "LF after end of command output marker in %s!?" % repr(sbCurrentLine);
+        if sbFilteredCurrentLine == gsbUserInterruptMarker:
+          # cdb reports that it got a user interrupt, which we will treat as a
+          # KeyboardInterrupt in BugId.
+          raise KeyboardInterrupt("User interrupt detected through cdb output");
         o0LineInterruptedByCdbError = re.match(grbLineInterruptedByCdbError, sbFilteredCurrentLine);
         if o0LineInterruptedByCdbError:
           # Remove the error message from this line and pretend that it was output before this line:

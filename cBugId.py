@@ -135,6 +135,8 @@ class cBugId(object):
         "You cannot call fWait twice";
     oBugId.__oRunningLock.fWait();
     oBugId.__oRunningLock = None; # Make sure no further fWait calls can be made.
+    if oBugId.__oCdbWrapper.bCdbUserInterrupt:
+      raise KeyboardInterrupt("User interrupt detected through cdb output");
   
   def fSetCheckForExcessiveCPUUsageTimeout(oBugId, nTimeoutInSeconds):
     oBugId.__oCdbWrapper.fSetCheckForExcessiveCPUUsageTimeout(nTimeoutInSeconds);

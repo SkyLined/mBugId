@@ -211,6 +211,7 @@ class cCdbWrapper(cWithCallbacks):
       if dxConfig["bLogInReport"]:
         oCdbWrapper.sLogHTML = ""; # Logs various events that may be relevant
     oCdbWrapper.bCdbIsRunning = True; # Set to False after cdb terminated, used to terminate the debugger thread.
+    oCdbWrapper.bCdbUserInterrupt = False;
     oCdbWrapper.bCdbWasTerminatedOnPurpose = False; # Set to True when cdb is terminated on purpose, used to detect unexpected termination.
     # To make it easier to refer to cdb breakpoints by id, a mechanism must be used to allocate and release them
     # See fuGetBreakpointId and fReleaseBreakpointId for implementation details.
