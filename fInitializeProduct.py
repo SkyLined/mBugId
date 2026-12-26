@@ -39,7 +39,7 @@
     try:
       oModule = __import__(sModuleName, dict(globals()), {}, [], 0);
     except Exception as oException:
-      bModuleNotFound = isinstance(oException, ModuleNotFoundError) and oException.args[0] == "No module named '%s'" % sModuleName;
+      bModuleNotFound = isinstance(oException, ModuleNotFoundError) and oException.name == sModuleName;
       if bDebugOutput:
         if bModuleNotFound:
           print("- Optional module %s is not available!" % sModuleName);
