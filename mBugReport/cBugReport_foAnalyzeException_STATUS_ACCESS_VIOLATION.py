@@ -23,6 +23,10 @@ grbInstruction = re.compile(
   rb"\s+"                     # whitespace
   rb"[0-9`a-f]+"              # opcode
   rb"\s+"                     # whitespace
+  rb"(?:"                     # optional{
+    rb"(repe?|repne|lock)"    #   (prefix)?
+    rb"\s+"                   #   whitespace
+  rb")?"                      # }
   rb"(\w+)"                   # (instruction)
   rb"(?:"                     # optional{
     rb"\s+"                   #   whitespace
@@ -136,14 +140,15 @@ def cBugReport_foAnalyzeException_STATUS_ACCESS_VIOLATION(oBugReport, oProcess, 
       # I'm tempted to assert here but I that may prevent analysis of issues and
       # getting some analysis, even if incorrect is better than getting none.
       if obLastInstructionMatch:
-        (sbInstruction, sb0Operands, sb0AVAddress1, sb0Value, sb0AVAddress2, sb0AVAddress3) = \
+        (sb0Prefix, sbInstruction, sb0Operands, sb0AVAddress1, sb0Value, sb0AVAddress2, sb0AVAddress3) = \
             obLastInstructionMatch.groups();
         asbOperands = sb0Operands.split(b",") if sb0Operands else [];
         sb0AVAddress = sb0AVAddress1 or sb0AVAddress2 or sb0AVAddress3;
         if sb0AVAddress:
-          uAccessViolationAddress = fu0ValueFromCdbHexOutput(sb0AVAddress);
-          assert uAccessViolationAddress is not None, \
+          u0AccessViolationAddress = fu0ValueFromCdbHexOutput(sb0AVAddress);
+          assert u0AccessViolationAddress is not None, \
               "Cannot convert address %s to a value (taken from %s)" % (repr(sb0AVAddress)[1:], repr(asbLastInstructionAndAddress[0])[1:]);
+          uAccessViolationAddress = u0AccessViolationAddress;
         if sb0AVAddress3 is not None: 
           # This is only expected to happens when an instruction changes *IP to
           # point to an address that can not be executed. There's only two known
@@ -200,7 +205,20 @@ def cBugReport_foAnalyzeException_STATUS_ACCESS_VIOLATION(oBugReport, oProcess, 
               sViolationTypeId,
               uAccessViolationAddress,
             ));
-        elif sbInstruction in [b"cmp", b"idiv", b"imul", b"jmp", b"test"]:
+        elif sbInstruction in [
+          b"cmp",
+          b"idiv",
+          b"imul",
+          b"jmp",
+          b"test",
+          # There are too many new instructions, but here's an attempt to handle
+          # at least some of them:
+          b"mulpd",    b"mulps",    b"vmulpd", b"vmulps",
+          b"mulph",                 b"vmulph",
+          b"mulsd",    b"mulss",    b"vmulsd", b"vmulss",
+          b"mulsh",                 b"vmulsh",
+          b"mulx",
+        ]:
           # These instructions' destination register must be a register, so they
           # can only have read from memory and this must be a read AV.
           sViolationTypeId = "R";
@@ -210,13 +228,37 @@ def cBugReport_foAnalyzeException_STATUS_ACCESS_VIOLATION(oBugReport, oProcess, 
             sViolationTypeId,
             uAccessViolationAddress,
           ));
+        elif (
+          sbInstruction in [b"movs", b"movsb", b"movsw", b"movsd", b"movsq"]
+          and len(asbOperands) >= 2
+          and b"[" in asbOperands[0]
+          and b"[" in asbOperands[1]
+        ):
+          s0ViolationTypeNotes = "the %s instruction can read from and write to memory" % str(sbInstruction, "ascii", "strict");
         elif sbInstruction in [
           b"add", b"sub",
           b"and", b"or",
-          b"mov", b"movsx", b"movzx", 
+          b"mov",                      b"movd",  b"movq",
+          b"movs", b"movsb", b"movsw", b"movsd", b"movsq",
+          b"movsx",                    b"movsxd",
+          b"movzx",
           b"movdqa", b"movdqu",
-          b"vmovdqa", b"vmovdqu", b"vmovsh", b"vmovw",
           b"xor",
+          # There are too many new instructions, but here's an attempt to handle
+          # at least some of them:
+          b"movapd",   b"movaps",   b"vmovapd",   b"vmovaps",
+          b"movhpd",   b"movhps",   b"vmovhpd",   b"vmovhps",
+          b"movlpd",   b"movlps",   b"vmovlpd",   b"vmovlps",
+          b"movupd",   b"movups",   b"vmovupd",   b"vmovups",
+          b"movmskpd", b"movmskps", b"vmovmskpd", b"vmovmskps",
+          b"movntpd",  b"movntps",  b"vmovntpd",  b"vmovntps",
+          b"movddup",               b"vmovddup",
+          b"movshdup", b"movsldup", b"vmovshdup", b"vmovsldup",
+          b"movss",                 b"vmovss", b"vmovsh", b"vmovw",
+          b"movnti",   b"movntq",   b"vmovnti",   b"vmovntq",
+          b"movdqa",   b"movdqu",   b"vmovdqa",   b"vmovdqu",
+          b"movntdq",  b"movntdqa", b"vmovntdq",  b"vmovntdqa",
+          b"movhlps",  b"movlhps",   b"vmovhlps",  b"vmovlhps",
         ]:
           # The first operand is the destination, if it references memory it must
           # be a write AV, otherwise it must be a read AV.
