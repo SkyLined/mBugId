@@ -228,37 +228,69 @@ def cBugReport_foAnalyzeException_STATUS_ACCESS_VIOLATION(oBugReport, oProcess, 
             sViolationTypeId,
             uAccessViolationAddress,
           ));
-        elif (
-          sbInstruction in [b"movs", b"movsb", b"movsw", b"movsd", b"movsq"]
-          and len(asbOperands) >= 2
-          and b"[" in asbOperands[0]
-          and b"[" in asbOperands[1]
-        ):
-          s0ViolationTypeNotes = "the %s instruction can read from and write to memory" % str(sbInstruction, "ascii", "strict");
+        elif sbInstruction in [b"maskmovdqu", b"vmaskmovdqu", b"maskmovq"]:
+          # Both operands are sources, the destination address is in RDI
+          sViolationTypeId = "W";
+          s0ViolationTypeNotes = "the %s instruction writes to implicit memory" % str(sbInstruction, "ascii", "strict");
+          if gbDebugOutput: print("AV %s Instruction writes to implicit memory => AV%s at 0x%X" % (
+            str(sbInstruction, "ascii", "strict"),
+            sViolationTypeId,
+            uAccessViolationAddress,
+          ));
         elif sbInstruction in [
           b"add", b"sub",
           b"and", b"or",
-          b"mov",                      b"movd",  b"movq",
+          b"mov",
           b"movs", b"movsb", b"movsw", b"movsd", b"movsq",
           b"movsx",                    b"movsxd",
           b"movzx",
-          b"movdqa", b"movdqu",
           b"xor",
           # There are too many new instructions, but here's an attempt to handle
-          # at least some of them:
-          b"movapd",   b"movaps",   b"vmovapd",   b"vmovaps",
-          b"movhpd",   b"movhps",   b"vmovhpd",   b"vmovhps",
-          b"movlpd",   b"movlps",   b"vmovlpd",   b"vmovlps",
-          b"movupd",   b"movups",   b"vmovupd",   b"vmovups",
-          b"movmskpd", b"movmskps", b"vmovmskpd", b"vmovmskps",
-          b"movntpd",  b"movntps",  b"vmovntpd",  b"vmovntps",
-          b"movddup",               b"vmovddup",
-          b"movshdup", b"movsldup", b"vmovshdup", b"vmovsldup",
-          b"movss",                 b"vmovss", b"vmovsh", b"vmovw",
-          b"movnti",   b"movntq",   b"vmovnti",   b"vmovntq",
-          b"movdqa",   b"movdqu",   b"vmovdqa",   b"vmovdqu",
-          b"movntdq",  b"movntdqa", b"vmovntdq",  b"vmovntdqa",
-          b"movhlps",  b"movlhps",   b"vmovhlps",  b"vmovlhps",
+          # at least some of them.
+          # Scalar Floating Point
+          b"movsd",     b"movss",
+          b"vmovsd",    b"vmovss",    b"vmovsh",
+          # Aligned Packed Vectors
+          b"movapd",    b"movaps",
+          b"vmovapd",   b"vmovaps",
+          # Unaligned Packed Vectors
+          b"movupd",    b"movups",
+          b"vmovupd",   b"vmovups",
+          # Integer vectors
+          b"movdqa",
+          b"vmovdqa",
+          b"vmovdqa64", b"vmovdqa32",
+          b"movdqu",
+          b"vmovdqu",
+          b"vmovdqu64", b"vmovdqu32", b"vmovdqu16", b"vmovdqu8",
+          # Small integer moves
+          b"movq",      b"movd",
+          b"vmovq",     b"vmovd",     b"vmovw",
+          # Non-temporal vector moves
+          b"movntdq",   b"movntpd",   b"movntps",  b"movntdqa",
+          b"vmovntdq",  b"vmovntpd",  b"vmovntps", b"vmovntdqa",
+          # Non-temporal scalar stores
+          b"movntq",    b"movnti",
+          b"movntsd",   b"movntss",
+          # Duplicate load patterns
+          b"movddup",   b"movsldup",  b"movshdup",
+          b"vmovddup",  b"vmovsldup", b"vmovshdup",
+          # High and low packed floating-point moves
+          b"movhpd",    b"movhps",
+          b"vmovhpd",   b"vmovhps",
+          b"movlpd",    b"movlps",
+          b"vmovlpd",   b"vmovlps",
+          # Masked vector loads and stores
+          b"vmaskmovpd", b"vmaskmovps",
+          b"vpmaskmovq", b"vpmaskmovd",
+          # Mask register moves
+          b"kmovq",     b"kmovd",     b"kmovw",     b"kmovb",
+          # Register-only packed floating-point moves
+          b"movhlps",   b"movlhps",
+          b"vmovhlps",  b"vmovlhps",
+          # Register-only packed floating-point sign masks
+          b"movmskpd",  b"movmskps",
+          b"vmovmskpd", b"vmovmskps",
         ]:
           # The first operand is the destination, if it references memory it must
           # be a write AV, otherwise it must be a read AV.
