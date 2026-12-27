@@ -8,11 +8,12 @@ from ..fu0ValueFromCdbHexOutput import fu0ValueFromCdbHexOutput;
 from ..mCP437 import fsCP437FromBytesString;
 
 gbDebugOutput = False;
-gsbMustUseExtHeapMessage = b"|".join([
-  b"the `!heap -p' commands in exts.dll have been replaced",
-  b"with equivalent commands in ext.dll.",
-  b"if you are in a kd session, use `!ext.heap -p`",
-]);
+gtsbMustUseExtHeapMessages = (
+  b"the `!heap -p' commands in exts.dll have been replaced\n" +
+      b"with equivalent commands in ext.dll.\n" +
+      b"if you are in a kd session, use `!ext.heap -p`",
+  b"no export heap found"
+);
 
 grbIgnoredHeapOutputLines = re.compile(
   rb"^\s*"                                  # optional whitespace
@@ -135,10 +136,7 @@ def cProcess_fo0GetWindowsHeapManagerDataForAddressNearHeapBlock(oProcess, uAddr
       )
       if not grbIgnoredHeapOutputLines.match(sbLine.strip())
     ];
-    gbUseExtHeap = b"|".join(asbCdbHeapOutput).lower() in (
-      gsbMustUseExtHeapMessage,
-      b"no export heap found",
-    );
+    gbUseExtHeap = b"\n".join(asbCdbHeapOutput).lower() in gtsbMustUseExtHeapMessages;
   if gbUseExtHeap:
     asbCdbHeapOutput = [
       sbLine
